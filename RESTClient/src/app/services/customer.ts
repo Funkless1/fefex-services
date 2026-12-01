@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
-import { CUSTOMER_LIST } from '../mocks/customer-mocks';
+import { Observable } from 'rxjs';
 import { Customer } from '../models/customer';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 
@@ -8,7 +7,6 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
   providedIn: 'root',
 })
 export class CustomerService {
-  private customers: Customer[] = CUSTOMER_LIST;
   private readonly API_URL: string = 'http://localhost:1337';
 
   constructor(private httpClient: HttpClient) { }
@@ -50,13 +48,9 @@ export class CustomerService {
    */
   public updateCustomer(customer: Customer): Observable<boolean> {
     // TODO 6.1: replace the mock data with a PATCH to /api/customers/:id
-    if (!customer.id)
-      return of(false);
+    const apiMethod: string = `${this.API_URL}/api/customers/${customer.id}`;
 
-    this.customers = this.customers.filter(c => c.id !== customer.id);
-    this.customers.push(customer);
-
-    return of(true);
+    return this.httpClient.patch<boolean>(apiMethod, customer, this.httpOptions());
   }
 
   /**
@@ -65,7 +59,9 @@ export class CustomerService {
    */
   public deleteCustomer(id: string): Observable<boolean> {
     // TODO 6.1: replace the mock data with a DELETE to /api/customers/:id
-    this.customers = this.customers.filter(c => c.id !== id);
-    return of(true);
+    const apiMethod: string = `${this.API_URL}/api/customers/${id}`;
+
+    return this.httpClient.delete<boolean>(apiMethod);
+
   }
 }
